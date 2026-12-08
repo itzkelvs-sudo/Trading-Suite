@@ -1,0 +1,57 @@
+name: Double 7's Scanner
+
+on:
+  schedule:
+    # Runs at 21:30 UTC (after US market close) Monday-Friday
+    - cron: "30 21 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: double-7-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          
+      - name: Install Dependencies
+        run: pip install yfinance pandas numpy requests
+      
+      - name: Run Scanner
+        env:
+          D7_TELEGRAM_BOT_TOKEN: ${{ secrets.D7_TELEGRAM_BOT_TOKEN }}
+          D7_TELEGRAM_CHAT_ID: ${{ secrets.D7_TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python double7_scanner.py --verbose
+
+      - name: Save Scanner State
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # Force add the files, bypassing .gitignore
+          if [ -f d7_positions.json ]; then
+            git add -f d7_positions.json
+          fi
+          
+          if [ -f d7_trades.json ]; then
+            git add -f d7_trades.json
+          fi
+          
+          # Commit and push if there are changes
+          git diff --cached --quiet || (git commit -m "Update Double 7's state" && git push)
