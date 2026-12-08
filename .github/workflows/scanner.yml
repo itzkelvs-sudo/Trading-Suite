@@ -1,0 +1,63 @@
+name: 2prdRSI Scanner
+
+on:
+  schedule:
+    # Runs at 21:45 UTC (after US market close) Monday-Friday
+    - cron: "45 21 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 2prd-rsi-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          
+      - name: Install Dependencies
+        run: pip install yfinance pandas numpy requests
+      
+      - name: Run Scanner
+        env:
+          # Pass the standard TELEGRAM variables (which we know work for the other scanners)
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Also pass the BOT_TOKEN just in case you set it specifically for this bot
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python scanner.py
+
+      - name: Save Scanner State
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # Force add the files, bypassing .gitignore
+          if [ -f cooldowns.json ]; then
+            git add -f cooldowns.json
+          fi
+          
+          if [ -f watchlist.json ]; then
+            git add -f watchlist.json
+          fi
+          
+          if [ -f active_positions.json ]; then
+            git add -f active_positions.json
+          fi
+          
+          # Commit and push if there are changes
+          git diff --cached --quiet || (git commit -m "Update 2prdRSI state" && git push)
