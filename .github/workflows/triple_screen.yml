@@ -1,0 +1,82 @@
+name: Elder Triple Screen Scanner
+
+on:
+  schedule:
+    # Swing mode (Weekly Tide / Daily Wave): Tue-Sat at 06:30 UTC (after US daily close)
+    - cron: "30 6 * * 2-6"
+    # Intraday mode (Daily Tide / Hourly Wave): Mon-Fri hourly during US session
+    - cron: "30 14-20 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Scanner Mode (weekly_daily for swing, daily_hourly for intraday)'
+        required: true
+        default: 'weekly_daily'
+        type: choice
+        options:
+        - weekly_daily
+        - daily_hourly
+
+permissions:
+  contents: write
+
+concurrency:
+  group: elder-triple-screen
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          
+      - name: Install Dependencies
+        run: pip install yfinance pandas numpy requests
+      
+      - name: Determine Mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "MODE=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "30 6 * * 2-6" ]; then
+            echo "MODE=weekly_daily" >> $GITHUB_OUTPUT
+          else
+            echo "MODE=daily_hourly" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run Scanner
+        env:
+          TS_TELEGRAM_BOT_TOKEN: ${{ secrets.TS_TELEGRAM_BOT_TOKEN }}
+          TS_TELEGRAM_CHAT_ID: ${{ secrets.TS_TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python elder_triple_screen.py \
+            --mode ${{ steps.mode.outputs.MODE }} \
+            --confirm \
+            --once
+
+      - name: Save Alert State
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # Force add the files, bypassing .gitignore
+          if [ -f ts_state.json ]; then
+            git add -f ts_state.json
+          fi
+          
+          if [ -f ts_positions.json ]; then
+            git add -f ts_positions.json
+          fi
+          
+          # Commit and push if there are changes
+          git diff --cached --quiet || (git commit -m "Update Triple Screen state" && git push)
