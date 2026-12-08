@@ -32,10 +32,8 @@ jobs:
       
       - name: Run Scanner
         env:
-          # The code will use these specific CUMRSI secrets
           CUMRSI_TELEGRAM_BOT_TOKEN: ${{ secrets.CUMRSI_TELEGRAM_BOT_TOKEN }}
           CUMRSI_TELEGRAM_CHAT_ID: ${{ secrets.CUMRSI_TELEGRAM_CHAT_ID }}
-          # Fallbacks just in case
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
@@ -46,13 +44,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           
-          # Add state files if they exist
+          # FORCE add the files, bypassing .gitignore
           if [ -f cumrsi_state.json ]; then
-            git add cumrsi_state.json
+            git add -f cumrsi_state.json
           fi
           
           if [ -f cumrsi_positions.json ]; then
-            git add cumrsi_positions.json
+            git add -f cumrsi_positions.json
           fi
           
           # Commit and push if there are changes
