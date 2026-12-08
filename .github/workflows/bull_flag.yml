@@ -1,0 +1,55 @@
+name: Bull Flag Scanner
+
+on:
+  schedule:
+    # Runs at 21:00 UTC (5:00 PM EST) Monday-Friday
+    - cron: "0 21 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bull-flag-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          
+      - name: Install Dependencies
+        run: pip install yfinance pandas numpy requests
+      
+      - name: Run Scanner
+        env:
+          BULL_TELEGRAM_BOT_TOKEN: ${{ secrets.BULL_TELEGRAM_BOT_TOKEN }}
+          BULL_TELEGRAM_CHAT_ID: ${{ secrets.BULL_TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python bull_flag_scanner.py
+
+      - name: Save Scanner State
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          if [ -f bull_flag_state.json ]; then
+            git add -f bull_flag_state.json
+          fi
+          
+          if [ -f bull_flag_positions.json ]; then
+            git add -f bull_flag_positions.json
+          fi
+          
+          git diff --cached --quiet || (git commit -m "Update Bull Flag state" && git push)
