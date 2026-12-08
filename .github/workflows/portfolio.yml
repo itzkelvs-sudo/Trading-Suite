@@ -1,0 +1,36 @@
+name: Master Portfolio Tracker
+
+on:
+  schedule:
+    # Runs at 22:30 UTC (after all other scanners have finished)
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          
+      - name: Install Dependencies
+        run: pip install requests
+      
+      - name: Run Portfolio Tracker
+        env:
+          # Use a specific bot or fallback to the main one
+          PORTFOLIO_TELEGRAM_BOT_TOKEN: ${{ secrets.PORTFOLIO_TELEGRAM_BOT_TOKEN }}
+          PORTFOLIO_TELEGRAM_CHAT_ID: ${{ secrets.PORTFOLIO_TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python portfolio_tracker.py
