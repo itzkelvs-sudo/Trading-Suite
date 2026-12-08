@@ -1,0 +1,57 @@
+name: Elder Divergence Scanner
+
+on:
+  schedule:
+    # Runs at 22:00 UTC (after US market close) Monday-Friday
+    - cron: "0 22 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: elder-divergence
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          
+      - name: Install Dependencies
+        run: pip install yfinance pandas numpy requests lxml
+      
+      - name: Run Scanner
+        env:
+          DIV_TELEGRAM_BOT_TOKEN: ${{ secrets.DIV_TELEGRAM_BOT_TOKEN }}
+          DIV_TELEGRAM_CHAT_ID: ${{ secrets.DIV_TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python elder_divergence.py --confirm --once
+
+      - name: Save Alert State
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # Force add the files, bypassing .gitignore
+          if [ -f div_state.json ]; then
+            git add -f div_state.json
+          fi
+          
+          if [ -f div_positions.json ]; then
+            git add -f div_positions.json
+          fi
+          
+          # Commit and push if there are changes
+          git diff --cached --quiet || (git commit -m "Update Divergence state" && git push)
