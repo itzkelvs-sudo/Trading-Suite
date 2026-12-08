@@ -1,0 +1,59 @@
+name: Cumulative RSI Scanner
+
+on:
+  schedule:
+    # Runs at 21:30 UTC (after US market close) Monday-Friday
+    - cron: "30 21 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write # Required to save the state files back to the repo
+
+concurrency:
+  group: cumulative-rsi-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          
+      - name: Install Dependencies
+        run: pip install yfinance pandas numpy requests lxml
+      
+      - name: Run Scanner
+        env:
+          # The code will use these specific CUMRSI secrets
+          CUMRSI_TELEGRAM_BOT_TOKEN: ${{ secrets.CUMRSI_TELEGRAM_BOT_TOKEN }}
+          CUMRSI_TELEGRAM_CHAT_ID: ${{ secrets.CUMRSI_TELEGRAM_CHAT_ID }}
+          # Fallbacks just in case
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python cumrsi_scanner.py --verbose --limit-entry
+
+      - name: Save Alert State
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # Add state files if they exist
+          if [ -f cumrsi_state.json ]; then
+            git add cumrsi_state.json
+          fi
+          
+          if [ -f cumrsi_positions.json ]; then
+            git add cumrsi_positions.json
+          fi
+          
+          # Commit and push if there are changes
+          git diff --cached --quiet || (git commit -m "Update Cumulative RSI state" && git push)
