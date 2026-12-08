@@ -1,1 +1,15 @@
-
+[
+  "^GSPC",
+  "^DJI",
+  "^IXIC",
+  "^NDX",
+  "^RUT",
+  "^GDAXI",
+  "^FTSE",
+  "^FCHI",
+  "^STOXX50E",
+  "^N225",
+  "^HSI",
+  "^AXJO",
+  "^NSEI"
+]
