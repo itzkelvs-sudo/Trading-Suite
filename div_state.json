@@ -1,0 +1,21 @@
+{
+ "alerted": [
+  "bull_hound|BAC|498",
+  "bear_hound|BIIB|497",
+  "bear_signal|HD|494",
+  "bear_hound|HD|498",
+  "bull_hound|AVAX-USD|725",
+  "bull_signal|XLM-USD|727",
+  "bull_signal|BCH-USD|728",
+  "bear_hound|USDJPY=X|511",
+  "bull_signal|EURCHF=X|511"
+ ],
+ "pending": {
+  "ETH-USD": {
+   "key": "bull_signal|ETH-USD|728",
+   "date": "2026-12-07",
+   "trigger": 1462.488759765625,
+   "bullish": true
+  }
+ }
+}

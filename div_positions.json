@@ -1,0 +1,30 @@
+{
+ "HD": {
+  "entry": 352.95682739257813,
+  "stop": 361.28000000000003,
+  "target": 336.31048217773434,
+  "bullish": false,
+  "days_held": 0
+ },
+ "XLM-USD": {
+  "entry": 0.1180639995098114,
+  "stop": 0.0983,
+  "target": 0.15759199852943423,
+  "bullish": true,
+  "days_held": 0
+ },
+ "BCH-USD": {
+  "entry": 183.09099365234374,
+  "stop": 149.81,
+  "target": 249.65298095703122,
+  "bullish": true,
+  "days_held": 0
+ },
+ "EURCHF=X": {
+  "entry": 0.9209499789237976,
+  "stop": 0.9072,
+  "target": 0.9484499367713928,
+  "bullish": true,
+  "days_held": 0
+ }
+}
