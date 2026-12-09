@@ -8,11 +8,14 @@
   "bull_signal|XLM-USD|727",
   "bull_signal|BCH-USD|728",
   "bear_hound|USDJPY=X|511",
-  "bull_signal|EURCHF=X|511"
+  "bull_signal|EURCHF=X|511",
+  "bear_signal|XLU|499",
+  "bear_signal|UPS|499",
+  "bull_hound|AVAX-USD|724"
  ],
  "pending": {
   "ETH-USD": {
-   "key": "bull_signal|ETH-USD|728",
+   "key": "bull_signal|ETH-USD|727",
    "date": "2026-12-07",
    "trigger": 1462.488759765625,
    "bullish": true
