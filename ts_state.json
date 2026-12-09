@@ -1,11 +1,12 @@
 {
  "sent": [
+  "daily_hourly_short|XLB|2026-12-08 15:30:00-05:00",
+  "weekly_daily_long|BEKE|2026-12-07 00:00:00",
+  "weekly_daily_short|UNH|2026-12-07 00:00:00",
   "weekly_daily_long|PDD|2026-12-07 00:00:00",
-  "weekly_daily_short|INTU|2026-12-07 00:00:00",
   "weekly_daily_short|CVS|2026-12-07 00:00:00",
   "weekly_daily_short|PM|2026-12-07 00:00:00",
-  "weekly_daily_short|UNH|2026-12-07 00:00:00",
-  "weekly_daily_long|BEKE|2026-12-07 00:00:00",
+  "weekly_daily_short|INTU|2026-12-07 00:00:00",
   "weekly_daily_long|CHTR|2026-12-07 00:00:00"
  ]
 }
