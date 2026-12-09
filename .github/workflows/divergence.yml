@@ -2,8 +2,8 @@ name: Elder Divergence Scanner
 
 on:
   schedule:
-    # Runs at 22:00 UTC (after US market close) Monday-Friday
-    - cron: "0 22 * * 1-5"
+    # Runs at 21:45 UTC (after US market close) Monday-Friday
+    - cron: "45 21 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python elder_divergence.py --confirm --once
+          python elder_divergence.py --confirm
 
       - name: Save Alert State
         run: |
@@ -53,5 +53,4 @@ jobs:
             git add -f div_positions.json
           fi
           
-          # Commit and push if there are changes
           git diff --cached --quiet || (git commit -m "Update Divergence state" && git push)
