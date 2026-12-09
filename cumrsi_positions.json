@@ -1,13 +1,33 @@
 {
- "AMZN": {
-  "entry_date": "2026-12-07",
-  "entry_price": 255.25999450683594,
+ "CSX": {
+  "entry_date": "2026-12-08",
+  "entry_price": 50.779998779296875,
   "market": "stocks"
  },
- "MSFT": {
-  "entry_date": "2026-12-07",
-  "entry_price": 458.57000732421875,
+ "HD": {
+  "entry_date": "2026-12-08",
+  "entry_price": 348.42999267578125,
   "market": "stocks"
+ },
+ "LIN": {
+  "entry_date": "2026-12-08",
+  "entry_price": 517.4000244140625,
+  "market": "stocks"
+ },
+ "SBUX": {
+  "entry_date": "2026-12-08",
+  "entry_price": 108.55000305175781,
+  "market": "stocks"
+ },
+ "UPS": {
+  "entry_date": "2026-12-08",
+  "entry_price": 114.55000305175781,
+  "market": "stocks"
+ },
+ "XLB": {
+  "entry_date": "2026-12-08",
+  "entry_price": 51.130001068115234,
+  "market": "etfs"
  },
  "XLF": {
   "entry_date": "2026-12-07",
