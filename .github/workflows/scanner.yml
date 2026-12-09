@@ -36,7 +36,7 @@ jobs:
           CHAT_ID: ${{ secrets.CHAT_ID }}
         run: |
           # ENSURE THIS MATCHES THE ACTUAL FILENAME IN YOUR REPO
-          python 2prdRSI.py 
+          python scanner.py 
 
       - name: Save Scanner State
         run: |
