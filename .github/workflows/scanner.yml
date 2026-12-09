@@ -2,7 +2,6 @@ name: 2prdRSI Scanner
 
 on:
   schedule:
-    # Runs at 21:45 UTC (after US market close) Monday-Friday
     - cron: "45 21 * * 1-5"
   workflow_dispatch:
 
@@ -32,21 +31,18 @@ jobs:
       
       - name: Run Scanner
         env:
-          # Pass the standard TELEGRAM variables (which we know work for the other scanners)
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          # Also pass the BOT_TOKEN just in case you set it specifically for this bot
-          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # We set BOT_TOKEN and CHAT_ID directly from your secrets
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
         run: |
-          python scanner.py
+          # ENSURE THIS MATCHES THE ACTUAL FILENAME IN YOUR REPO
+          python 2prdRSI.py 
 
       - name: Save Scanner State
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           
-          # Force add the files, bypassing .gitignore
           if [ -f cooldowns.json ]; then
             git add -f cooldowns.json
           fi
@@ -59,5 +55,4 @@ jobs:
             git add -f active_positions.json
           fi
           
-          # Commit and push if there are changes
           git diff --cached --quiet || (git commit -m "Update 2prdRSI state" && git push)
