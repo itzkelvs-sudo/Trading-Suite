@@ -1,0 +1,83 @@
+name: End-of-Month Scanner
+
+on:
+  schedule:
+    # 1. Pre-Close Scan (MOC alerts) at 15:45 ET (19:45 UTC)
+    - cron: "45 19 * * 1-5"
+    # 2. End-of-Day Scan (Official logging) at 21:00 UTC
+    - cron: "0 21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Backtest date (YYYY-MM-DD)'
+        required: false
+      force:
+        description: 'Force scan outside the window'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eom-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          
+      - name: Install Dependencies
+        run: pip install yfinance pandas numpy requests
+      
+      - name: Run Scanner
+        env:
+          EOM_TELEGRAM_BOT_TOKEN: ${{ secrets.EOM_TELEGRAM_BOT_TOKEN }}
+          EOM_TELEGRAM_CHAT_ID: ${{ secrets.EOM_TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          # If it's the 19:45 UTC run, we use --preclose for MOC orders
+          if [ "${{ github.event.schedule }}" = "45 19 * * 1-5" ]; then
+            echo "Running Pre-Close Scan (MOC)..."
+            python eom_scanner.py --preclose
+          
+          # If it's the 21:00 UTC run, we use the standard end-of-day scan
+          elif [ "${{ github.event.schedule }}" = "0 21 * * 1-5" ]; then
+            echo "Running End-of-Day Scan..."
+            python eom_scanner.py
+          
+          # Manual trigger with optional date/force
+          else
+            echo "Manual run..."
+            python eom_scanner.py \
+              ${{ github.event.inputs.date && format('--date {0}', github.event.inputs.date) || '' }} \
+              ${{ github.event.inputs.force && '--force' || '' }}
+          fi
+
+      - name: Save Scanner State
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          # Force add the files, bypassing .gitignore
+          if [ -f eom_state.json ]; then
+            git add -f eom_state.json
+          fi
+          
+          if [ -f eom_positions.json ]; then
+            git add -f eom_positions.json
+          fi
+          
+          git diff --cached --quiet || (git commit -m "Update EOM state" && git push)
