@@ -1,7 +1,22 @@
 {
+ "BMY": {
+  "entry_date": "2026-12-09",
+  "entry_price": 62.349998474121094,
+  "market": "stocks"
+ },
+ "COST": {
+  "entry_date": "2026-12-09",
+  "entry_price": 1081.25,
+  "market": "stocks"
+ },
  "CSX": {
   "entry_date": "2026-12-08",
   "entry_price": 50.779998779296875,
+  "market": "stocks"
+ },
+ "GILD": {
+  "entry_date": "2026-12-09",
+  "entry_price": 171.57000732421875,
   "market": "stocks"
  },
  "HD": {
@@ -12,6 +27,11 @@
  "LIN": {
   "entry_date": "2026-12-08",
   "entry_price": 517.4000244140625,
+  "market": "stocks"
+ },
+ "PYPL": {
+  "entry_date": "2026-12-09",
+  "entry_price": 56.810001373291016,
   "market": "stocks"
  },
  "SBUX": {
@@ -32,6 +52,11 @@
  "XLF": {
   "entry_date": "2026-12-07",
   "entry_price": 56.25,
+  "market": "etfs"
+ },
+ "XLP": {
+  "entry_date": "2026-12-09",
+  "entry_price": 91.38999938964844,
   "market": "etfs"
  },
  "XLY": {
