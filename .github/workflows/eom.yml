@@ -48,20 +48,20 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          # If it's the 19:45 UTC run, we use --preclose for MOC orders
+          # 1. Scheduled Pre-Close Run (19:45 UTC)
           if [ "${{ github.event.schedule }}" = "45 19 * * 1-5" ]; then
             echo "Running Pre-Close Scan (MOC)..."
             python eom_scanner.py --preclose
           
-          # If it's the 21:00 UTC run, we use the standard end-of-day scan
+          # 2. Scheduled End-of-Day Run (21:00 UTC)
           elif [ "${{ github.event.schedule }}" = "0 21 * * 1-5" ]; then
             echo "Running End-of-Day Scan..."
             python eom_scanner.py
           
-          # Manual trigger with optional date/force
+          # 3. Manual Trigger (with --preclose so you can test live)
           else
             echo "Manual run..."
-            python eom_scanner.py \
+            python eom_scanner.py --preclose \
               ${{ github.event.inputs.date && format('--date {0}', github.event.inputs.date) || '' }} \
               ${{ github.event.inputs.force && '--force' || '' }}
           fi
