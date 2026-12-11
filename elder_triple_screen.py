@@ -199,6 +199,8 @@ def channel_levels(df: pd.DataFrame) -> tuple[float, float]:
 def manage_positions(data: dict, positions: dict) -> list[str]:
     exits = []
     to_remove = []
+    trades_file = Path("ts_trades.json")
+    trades = load_json(trades_file) if trades_file.exists() else []
     
     for sym, p in positions.items():
         if sym not in data: continue
@@ -208,31 +210,29 @@ def manage_positions(data: dict, positions: dict) -> list[str]:
         
         entry = p["entry"]
         tp1 = p["tp1"]
-        stop = p["stop"]
+        stop = p.get("stop")
         sgn = p["sgn"]
         
-        # Check Targets
         hit_tp1 = (current_high >= tp1) if sgn == 1 else (current_low <= tp1)
-        # Check Stops
-        hit_stop = (current_low <= stop) if sgn == 1 else (current_high >= stop)
+        hit_stop = (current_low <= stop) if sgn == 1 and stop else (current_high >= stop) if sgn == -1 and stop else False
         
         if hit_tp1:
             to_remove.append(sym)
             pl = ((tp1 / entry) - 1) * 100 if sgn == 1 else ((entry / tp1) - 1) * 100
-            exits.append(f"🎯 TP1 HIT · {sym}\n"
-                         f"Entry: {fp(sym, entry)}\n"
-                         f"Exit: {fp(sym, tp1)}\n"
-                         f"Result: PROFIT 🟢 {pl:+.2f}%")
+            exits.append(f"🎯 TP1 HIT · {sym}\nEntry: {fp(sym, entry)}\nExit: {fp(sym, tp1)}\nResult: PROFIT 🟢 {pl:+.2f}%")
+            trades.append({"sym": sym, "entry": entry, "exit": tp1, "pl_pct": pl})
+            
         elif hit_stop:
             to_remove.append(sym)
             pl = ((stop / entry) - 1) * 100 if sgn == 1 else ((entry / stop) - 1) * 100
-            exits.append(f"🚪 STOP HIT · {sym}\n"
-                         f"Entry: {fp(sym, entry)}\n"
-                         f"Exit: {fp(sym, stop)}\n"
-                         f"Result: LOSS 🔴 {pl:+.2f}%")
-                         
+            exits.append(f"🚪 STOP HIT · {sym}\nEntry: {fp(sym, entry)}\nExit: {fp(sym, stop)}\nResult: LOSS 🔴 {pl:+.2f}%")
+            trades.append({"sym": sym, "entry": entry, "exit": stop, "pl_pct": pl})
+            
     for sym in to_remove:
         del positions[sym]
+        
+    if trades:
+        trades_file.write_text(json.dumps(trades, indent=1))
         
     return exits
 
