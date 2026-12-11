@@ -24,9 +24,44 @@
   "entry_price": 348.42999267578125,
   "market": "stocks"
  },
+ "JNJ": {
+  "entry_date": "2026-12-10",
+  "entry_price": 257.19000244140625,
+  "market": "stocks"
+ },
  "LIN": {
   "entry_date": "2026-12-08",
   "entry_price": 517.4000244140625,
+  "market": "stocks"
+ },
+ "LLY": {
+  "entry_date": "2026-12-10",
+  "entry_price": 1369.97998046875,
+  "market": "stocks"
+ },
+ "MDLZ": {
+  "entry_date": "2026-12-10",
+  "entry_price": 65.33999633789062,
+  "market": "stocks"
+ },
+ "MO": {
+  "entry_date": "2026-12-10",
+  "entry_price": 77.31999969482422,
+  "market": "stocks"
+ },
+ "MRK": {
+  "entry_date": "2026-12-10",
+  "entry_price": 139.47999572753906,
+  "market": "stocks"
+ },
+ "PFE": {
+  "entry_date": "2026-12-10",
+  "entry_price": 28.049999237060547,
+  "market": "stocks"
+ },
+ "PM": {
+  "entry_date": "2026-12-10",
+  "entry_price": 181.91000366210938,
   "market": "stocks"
  },
  "PYPL": {
@@ -37,6 +72,11 @@
  "SBUX": {
   "entry_date": "2026-12-08",
   "entry_price": 108.55000305175781,
+  "market": "stocks"
+ },
+ "TMO": {
+  "entry_date": "2026-12-10",
+  "entry_price": 673.8800048828125,
   "market": "stocks"
  },
  "UPS": {
@@ -57,6 +97,11 @@
  "XLP": {
   "entry_date": "2026-12-09",
   "entry_price": 91.38999938964844,
+  "market": "etfs"
+ },
+ "XLV": {
+  "entry_date": "2026-12-10",
+  "entry_price": 179.63999938964844,
   "market": "etfs"
  },
  "XLY": {
