@@ -1,25 +1,30 @@
 {
  "BMY": {
+  "days_held": 1,
   "entry_date": "2026-12-09",
   "entry_price": 62.349998474121094,
   "market": "stocks"
  },
  "COST": {
+  "days_held": 1,
   "entry_date": "2026-12-09",
   "entry_price": 1081.25,
   "market": "stocks"
  },
  "CSX": {
+  "days_held": 2,
   "entry_date": "2026-12-08",
   "entry_price": 50.779998779296875,
   "market": "stocks"
  },
  "GILD": {
+  "days_held": 1,
   "entry_date": "2026-12-09",
   "entry_price": 171.57000732421875,
   "market": "stocks"
  },
  "HD": {
+  "days_held": 2,
   "entry_date": "2026-12-08",
   "entry_price": 348.42999267578125,
   "market": "stocks"
@@ -30,6 +35,7 @@
   "market": "stocks"
  },
  "LIN": {
+  "days_held": 2,
   "entry_date": "2026-12-08",
   "entry_price": 517.4000244140625,
   "market": "stocks"
@@ -65,11 +71,13 @@
   "market": "stocks"
  },
  "PYPL": {
+  "days_held": 1,
   "entry_date": "2026-12-09",
   "entry_price": 56.810001373291016,
   "market": "stocks"
  },
  "SBUX": {
+  "days_held": 2,
   "entry_date": "2026-12-08",
   "entry_price": 108.55000305175781,
   "market": "stocks"
@@ -80,21 +88,25 @@
   "market": "stocks"
  },
  "UPS": {
+  "days_held": 2,
   "entry_date": "2026-12-08",
   "entry_price": 114.55000305175781,
   "market": "stocks"
  },
  "XLB": {
+  "days_held": 2,
   "entry_date": "2026-12-08",
   "entry_price": 51.130001068115234,
   "market": "etfs"
  },
  "XLF": {
+  "days_held": 3,
   "entry_date": "2026-12-07",
   "entry_price": 56.25,
   "market": "etfs"
  },
  "XLP": {
+  "days_held": 1,
   "entry_date": "2026-12-09",
   "entry_price": 91.38999938964844,
   "market": "etfs"
@@ -105,6 +117,7 @@
   "market": "etfs"
  },
  "XLY": {
+  "days_held": 3,
   "entry_date": "2026-12-07",
   "entry_price": 117.33000183105469,
   "market": "etfs"
