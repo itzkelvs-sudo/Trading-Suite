@@ -4,8 +4,8 @@ on:
   schedule:
     # 1. Pre-Close Scan (MOC alerts) at 15:45 ET (19:45 UTC)
     - cron: "45 19 * * 1-5"
-    # 2. End-of-Day Scan (Official logging) at 21:00 UTC
-    - cron: "0 21 * * 1-5"
+    # 2. End-of-Day Scan (Official logging) at 21:20 UTC
+    - cron: "20 21 * * 1-5"
   workflow_dispatch:
     inputs:
       date:
@@ -53,8 +53,8 @@ jobs:
             echo "Running Pre-Close Scan (MOC)..."
             python eom_scanner.py --preclose
           
-          # 2. Scheduled End-of-Day Run (21:00 UTC)
-          elif [ "${{ github.event.schedule }}" = "0 21 * * 1-5" ]; then
+          # 2. Scheduled End-of-Day Run (21:20 UTC)
+          elif [ "${{ github.event.schedule }}" = "20 21 * * 1-5" ]; then
             echo "Running End-of-Day Scan..."
             python eom_scanner.py
           
@@ -80,4 +80,17 @@ jobs:
             git add -f eom_positions.json
           fi
           
-          git diff --cached --quiet || (git commit -m "Update EOM state" && git push)
+          if [ -f eom_trades.json ]; then
+            git add -f eom_trades.json
+          fi
+          
+          # Only commit if there are changes
+          git diff --cached --quiet || (
+            git commit -m "Update EOM state"
+            
+            # CRITICAL FIX: Pull the latest changes from other scanners and rebase
+            git pull --rebase origin main
+            
+            # Push our changes on top
+            git push
+          )
