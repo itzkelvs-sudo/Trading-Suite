@@ -192,9 +192,10 @@ def check_watch(df, setup_day):
 
 # ════════════════════════════ EXIT TRACKING ════════════════════════════
 def track_exits(data: dict, positions: dict) -> list[str]:
-    """Checks active positions for target hits (Exact match to CumRSI logic)."""
     exits = []
     to_remove = []
+    trades_file = Path("2prd_rsi_trades.json")
+    trades = load_json(trades_file) if trades_file.exists() else []
     
     for sym, p in positions.items():
         if sym not in data: continue
@@ -206,7 +207,6 @@ def track_exits(data: dict, positions: dict) -> list[str]:
         
         p["days_held"] = p.get("days_held", 0) + 1
         
-        # If it hits Target 1, we take profit
         if current_high >= t1:
             to_remove.append(sym)
             pl = ((t1 / entry) - 1) * 100
@@ -217,8 +217,16 @@ def track_exits(data: dict, positions: dict) -> list[str]:
                          f"Result: PROFIT 🟢 {pl:+.2f}%\n"
                          f"Held: {p['days_held']} days")
                          
+            trades.append({
+                "sym": sym, "entry": entry, "exit": t1, "pl_pct": pl,
+                "days_held": p['days_held']
+            })
+                         
     for sym in to_remove:
         del positions[sym]
+        
+    if trades:
+        trades_file.write_text(json.dumps(trades, indent=1))
         
     return exits
 
