@@ -44,6 +44,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           
+          # Force add the files, bypassing .gitignore
           if [ -f bull_flag_state.json ]; then
             git add -f bull_flag_state.json
           fi
@@ -52,4 +53,13 @@ jobs:
             git add -f bull_flag_positions.json
           fi
           
-          git diff --cached --quiet || (git commit -m "Update Bull Flag state" && git push)
+          # Only commit if there are changes
+          git diff --cached --quiet || (
+            git commit -m "Update Bull Flag state"
+            
+            # CRITICAL FIX: Pull the latest changes from other scanners and rebase
+            git pull --rebase origin main
+            
+            # Push our changes on top
+            git push
+          )
