@@ -226,18 +226,25 @@ def fetch_prices(symbols: list[str]) -> dict[str, float]:
     import yfinance as yf
     out: dict[str, float] = {}
     if not symbols: return out
-    raw = yf.download(symbols, period="5d", interval="1d", group_by="ticker", auto_adjust=True,
-                      progress=False, threads=True)
-    if raw is None or raw.empty: return out
-    for s in symbols:
+    
+    for attempt in range(3):
         try:
-            sub = raw[s] if raw.columns.nlevels > 1 else raw
-            close = sub["Close"].dropna()
-            if len(close): out[s] = float(close.iloc[-1])
-        except Exception:
-            continue
+            raw = yf.download(symbols, period="5d", interval="1d", group_by="ticker", 
+                              auto_adjust=True, progress=False, threads=True)
+            if raw is not None and not raw.empty:
+                for s in symbols:
+                    try:
+                        sub = raw[s] if raw.columns.nlevels > 1 else raw
+                        close = sub["Close"].dropna()
+                        if len(close): out[s] = float(close.iloc[-1])
+                    except Exception:
+                        continue
+                return out
+        except Exception as exc:
+            print(f"[price download error attempt {attempt+1}] {exc}")
+            time.sleep(5)
+            
     return out
-
 # ════════════════════════════ REPORT BUILDING ════════════════════════════
 def metrics(p: Pos) -> dict:
     m = {"pnl": None, "r": None, "stop_dist": None, "tgt_dist": None, "risk": None}
