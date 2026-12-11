@@ -9,9 +9,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: portfolio-tracker
+  cancel-in-progress: false
+
 jobs:
   track:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     
     steps:
       - name: Checkout Repository
@@ -23,14 +28,14 @@ jobs:
           python-version: "3.12"
           
       - name: Install Dependencies
-        run: pip install requests
+        run: pip install yfinance pandas numpy requests
       
       - name: Run Portfolio Tracker
         env:
-          # Use a specific bot or fallback to the main one
           PORTFOLIO_TELEGRAM_BOT_TOKEN: ${{ secrets.PORTFOLIO_TELEGRAM_BOT_TOKEN }}
           PORTFOLIO_TELEGRAM_CHAT_ID: ${{ secrets.PORTFOLIO_TELEGRAM_CHAT_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
+          # Run the tracker. It will read all local JSON files and fetch prices.
           python portfolio_tracker.py
