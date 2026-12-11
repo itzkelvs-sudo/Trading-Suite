@@ -2,8 +2,8 @@ name: Cumulative RSI Scanner
 
 on:
   schedule:
-    # Runs at 21:30 UTC (after US market close) Monday-Friday
-    - cron: "30 21 * * 1-5"
+    # Runs at 21:05 UTC (after US market close) Monday-Friday
+    - cron: "5 21 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -53,5 +53,17 @@ jobs:
             git add -f cumrsi_positions.json
           fi
           
-          # Commit and push if there are changes
-          git diff --cached --quiet || (git commit -m "Update Cumulative RSI state" && git push)
+          if [ -f cumrsi_trades.json ]; then
+            git add -f cumrsi_trades.json
+          fi
+          
+          # Only commit if there are changes
+          git diff --cached --quiet || (
+            git commit -m "Update Cumulative RSI state"
+            
+            # CRITICAL FIX: Pull the latest changes from other scanners and rebase
+            git pull --rebase origin main
+            
+            # Push our changes on top
+            git push
+          )
