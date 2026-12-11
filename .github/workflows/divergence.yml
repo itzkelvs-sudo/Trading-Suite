@@ -2,8 +2,8 @@ name: Elder Divergence Scanner
 
 on:
   schedule:
-    # Runs at 21:45 UTC (after US market close) Monday-Friday
-    - cron: "45 21 * * 1-5"
+    # Runs at 21:10 UTC (after US market close) Monday-Friday
+    - cron: "10 21 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -53,4 +53,13 @@ jobs:
             git add -f div_positions.json
           fi
           
-          git diff --cached --quiet || (git commit -m "Update Divergence state" && git push)
+          # Only commit if there are changes
+          git diff --cached --quiet || (
+            git commit -m "Update Divergence state"
+            
+            # CRITICAL FIX: Pull the latest changes from other scanners and rebase
+            git pull --rebase origin main
+            
+            # Push our changes on top
+            git push
+          )
