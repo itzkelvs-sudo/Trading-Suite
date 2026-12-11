@@ -48,18 +48,25 @@ def send_telegram(text: str, dry: bool = False) -> bool:
     if dry or not tok or not chat:
         print(f"[{'dry-run' if dry else 'no telegram creds'}]\n{text}\n")
         return dry
-    try:
-        r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
-                          data={"chat_id": chat, "text": text[:4000]}, timeout=15)
-        if not r.ok:
-            print(f"[telegram error] {r.status_code} {r.text}")
-            return False
-        time.sleep(0.4)
-        return True
-    except Exception as exc:
-        print(f"[telegram error] {exc}")
-        return False
-
+    
+    # Try up to 3 times if the connection drops
+    for attempt in range(3):
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{tok}/sendMessage",
+                              data={"chat_id": chat, "text": text[:4000]}, timeout=30)
+            if r.status_code == 429:
+                time.sleep(int(r.json().get("parameters", {}).get("retry_after", 5)) + 1)
+                continue
+            if not r.ok:
+                print(f"[telegram error] {r.status_code} {r.text}")
+                return False
+            time.sleep(0.5) # Be polite to the Telegram API
+            return True
+        except Exception as exc:
+            print(f"[telegram error attempt {attempt+1}] {exc}")
+            time.sleep(5) # Wait 5 seconds before retrying
+            
+    return False
 def split_message(text: str, limit: int = 3800) -> list[str]:
     out, cur = [], ""
     for line in text.split("\n"):
