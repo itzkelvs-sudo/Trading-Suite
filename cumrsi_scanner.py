@@ -166,17 +166,18 @@ def main() -> None:
         
     universe = list(dict.fromkeys(s for s in universe if market_of(s) in markets))
     
-    # Load State
     state = load_json(STATE_FILE)
     positions = load_json(POS_FILE)
     
-    # We need to fetch data for the universe AND any open positions
     fetch_symbols = list(set(universe + list(positions.keys())))
     data = download(fetch_symbols)
     print(f"downloaded {len(data)}/{len(fetch_symbols)} symbols")
 
-    # ---- 1. CHECK EXITS FIRST ----
+    # ── 1. CHECK EXITS (AND SAVE TRADES) ──
     exits = 0
+    trades_file = Path("cumrsi_trades.json")
+    trades = load_json(trades_file) if trades_file.exists() else []
+    
     for sym in list(positions.keys()):
         df = data.get(sym)
         if df is None: continue
@@ -196,26 +197,31 @@ def main() -> None:
                    f"Exit: {fmt(sym, cur_price)}\n"
                    f"Profit/Loss: {pl:+.2f}%")
             send(market_of(sym), msg)
+            
+            # Save trade history
+            trades.append({
+                "sym": sym, "entry_date": entry_date, "entry": entry_price,
+                "exit_date": str(df.index[-1].date()), "exit": cur_price, "pl_pct": pl
+            })
+            
             del positions[sym]
             exits += 1
 
-    # ---- 2. SCAN FOR NEW SETUPS ----
+    # ── 2. SCAN FOR NEW SETUPS ──
     found: dict[str, list[dict]] = {m: [] for m in MARKETS}
     new_state = {}
     upgraded = set()
     
     for sym, df in data.items():
-        if sym in positions: continue # Already holding it
+        if sym in positions: continue
         
         y = a.y_stocks if (a.y_stocks is not None and market_of(sym) == "stocks") else a.y
         res = None
         
-        # Re-use the analysis function logic
         if len(df) >= SMA_N + a.x + 5:
             close = df["Close"]
             c = float(close.iloc[-1])
             
-            # Stock filters
             skip = False
             if market_of(sym) == "stocks" and not a.no_stock_filters:
                 vol = float(df["Volume"].tail(VOL_WINDOW).mean()) if "Volume" in df else 0.0
@@ -242,12 +248,12 @@ def main() -> None:
         if prev is not None:
             if res["stars"] <= prev["stars"]:
                 new_state[sym] = prev if res["stars"] < prev["stars"] else new_state[sym]
-                continue # Already alerted at this depth
+                continue
             upgraded.add(sym)
             
         found[res["market"]].append(res)
 
-    # ---- 3. SEND NEW SETUP ALERTS ----
+    # ── 3. SEND NEW SETUP ALERTS ──
     n_alerts = 0
     for m in MARKETS:
         items = sorted(found[m], key=lambda s: s["cum"])
@@ -272,15 +278,16 @@ def main() -> None:
             
             blocks.append("\n".join(lines))
             
-            # Add to positions
             positions[sym] = {"entry_date": f"{s['bar']:%Y-%m-%d}", "entry_price": c, "market": m}
             n_alerts += 1
 
         send(m, header + "\n\n" + "\n\n".join(blocks))
 
-    # Save State
+    # ── 4. SAVE ALL ──
     save_json(STATE_FILE, new_state)
     save_json(POS_FILE, positions)
+    if trades:
+        trades_file.write_text(json.dumps(trades, indent=1))
     
     if a.verbose or exits > 0:
         send(None, f"✅ Scan Complete: {n_alerts} new setup(s), {exits} exit(s).")
