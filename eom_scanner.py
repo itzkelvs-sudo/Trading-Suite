@@ -161,16 +161,15 @@ def stats_line(day: int) -> str:
 
 # ════════════════════════════ EXIT TRACKING (FIXED) ════════════════════════════
 def track_exits(data: dict, positions: dict, asof: date | None) -> list[str]:
-    """
-    FIX #5: Apply asof filter to the DataFrames before checking exits.
-    """
     exits = []
     to_remove = []
+    trades_file = Path("eom_trades.json")
+    trades = load_json(trades_file, []) if trades_file.exists() else []
+    
     for sym, p in positions.items():
         if sym not in data: continue
         df = data[sym]
         
-        # FIX: Apply the asof filter to historical runs
         if asof is not None:
             df = df[df.index.date <= asof]
             if len(df) == 0: continue
@@ -184,14 +183,21 @@ def track_exits(data: dict, positions: dict, asof: date | None) -> list[str]:
             pl = (cur_close / entry - 1) * 100
             status = "PROFIT 🟢" if pl > 0 else "LOSS 🔴"
             
-            exits.append(f"⏰ TIME EXIT · {sym}\n"
-                         f"Entry: {fp(sym, entry)} ({p['entry_date']})\n"
-                         f"Exit: {fp(sym, cur_close)} (after {bars_held} days)\n"
-                         f"Result: {status} {pl:+.2f}%")
+            exits.append(f"⏰ TIME EXIT · {sym}\nEntry: {fp(sym, entry)}\nExit: {fp(sym, cur_close)}\nResult: {status} {pl:+.2f}%")
+            
+            trades.append({
+                "sym": sym, "entry_date": str(entry_date.date()), "entry": entry,
+                "exit_date": str(df.index[-1].date()), "exit": cur_close, "pl_pct": pl
+            })
+            
             to_remove.append(sym)
             
     for sym in to_remove:
         del positions[sym]
+        
+    if trades:
+        trades_file.write_text(json.dumps(trades, indent=1))
+        
     return exits
 
 # ════════════════════════════ SCAN ════════════════════════════
