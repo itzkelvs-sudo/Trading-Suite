@@ -1,1 +1,50 @@
-{}
+{
+ "MA": {
+  "sym": "MA",
+  "side": -1,
+  "kind": "regular",
+  "entry": 658.719970703125,
+  "stop": 682.06,
+  "init_stop": 682.06,
+  "risk": 23.340029296874945,
+  "target": 612.0399121093751,
+  "entry_date": "2026-12-11",
+  "bars_held": 1,
+  "mfe": 0.0,
+  "setup": "bear|MA|2026-12-09",
+  "exit_next_open": null,
+  "triple": false
+ },
+ "NIO": {
+  "sym": "NIO",
+  "side": 1,
+  "kind": "regular",
+  "entry": 2.5999999046325684,
+  "stop": 2.29,
+  "init_stop": 2.29,
+  "risk": 0.3099999046325683,
+  "target": 3.219999713897705,
+  "entry_date": "2026-12-11",
+  "bars_held": 1,
+  "mfe": 0.03000020980834961,
+  "setup": "bull|NIO|2026-12-09",
+  "exit_next_open": null,
+  "triple": true
+ },
+ "PG": {
+  "sym": "PG",
+  "side": -1,
+  "kind": "regular",
+  "entry": 174.05999755859375,
+  "stop": 176.73,
+  "init_stop": 176.73,
+  "risk": 2.6700024414062398,
+  "target": 168.71999267578127,
+  "entry_date": "2026-12-11",
+  "bars_held": 1,
+  "mfe": 1.0,
+  "setup": "bear|PG|2026-12-09",
+  "exit_next_open": null,
+  "triple": false
+ }
+}
