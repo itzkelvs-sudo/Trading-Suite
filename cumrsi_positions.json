@@ -1,1 +1,123 @@
-{}
+{
+ "AMGN": {
+  "days_held": 0,
+  "entry": 473.8803265991211,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 473.8803265991211,
+  "market": "stocks",
+  "setup_bar": "2026-12-11",
+  "target1": 487.5899963378906,
+  "target2": 488.5299987792969
+ },
+ "CME": {
+  "days_held": 0,
+  "entry": 314.37998974609377,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 314.37998974609377,
+  "market": "stocks",
+  "setup_bar": "2026-12-11",
+  "target1": 323.1735335780866,
+  "target2": 323.1735335780866
+ },
+ "JNJ": {
+  "days_held": 0,
+  "entry": 259.02092852783204,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 259.02092852783204,
+  "market": "stocks",
+  "setup_bar": "2026-12-11",
+  "target1": 270.92999267578125,
+  "target2": 271.1199951171875
+ },
+ "MO": {
+  "days_held": 0,
+  "entry": 75.74820152282715,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 75.74820152282715,
+  "market": "stocks",
+  "setup_bar": "2026-12-11",
+  "target1": 80.30999755859375,
+  "target2": 80.30999755859375
+ },
+ "PFE": {
+  "days_held": 0,
+  "entry": 27.90407908630371,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 27.90407908630371,
+  "market": "stocks",
+  "setup_bar": "2026-12-11",
+  "target1": 29.399999618530273,
+  "target2": 29.399999618530273
+ },
+ "SBUX": {
+  "days_held": 0,
+  "entry": 104.22114030456542,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 104.22114030456542,
+  "market": "stocks",
+  "setup_bar": "2026-12-11",
+  "target1": 111.0999984741211,
+  "target2": 111.93000030517578
+ },
+ "TMO": {
+  "days_held": 0,
+  "entry": 671.0452346191406,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 671.0452346191406,
+  "market": "stocks",
+  "setup_bar": "2026-12-11",
+  "target1": 717.6400146484375,
+  "target2": 717.6400146484375
+ },
+ "VRTX": {
+  "days_held": 0,
+  "entry": 528.441,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 528.441,
+  "market": "stocks",
+  "setup_bar": "2026-12-11",
+  "target1": 548.2899780273438,
+  "target2": 548.4199829101562
+ },
+ "VZ": {
+  "days_held": 0,
+  "entry": 48.44292091369629,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 48.44292091369629,
+  "market": "stocks",
+  "setup_bar": "2026-12-11",
+  "target1": 49.560001373291016,
+  "target2": 49.560001373291016
+ },
+ "XLY": {
+  "days_held": 0,
+  "entry": 115.19914030456543,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 115.19914030456543,
+  "market": "etfs",
+  "setup_bar": "2026-12-11",
+  "target1": 118.45999908447266,
+  "target2": 121.55000305175781
+ },
+ "^GDAXI": {
+  "days_held": 0,
+  "entry": 25307.603671875,
+  "entry_bar": "2026-12-14",
+  "entry_date": "2026-12-14",
+  "entry_price": 25307.603671875,
+  "market": "indices",
+  "setup_bar": "2026-12-11",
+  "target1": 26072.25,
+  "target2": 26072.25
+ }
+}
