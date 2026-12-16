@@ -73,8 +73,8 @@
   "risk": 1.1729998779296977,
   "target": 164.92199951171878,
   "entry_date": "2026-12-14",
-  "bars_held": 1,
-  "mfe": 0.0070037841796875,
+  "bars_held": 2,
+  "mfe": 0.3589935302734375,
   "setup": "bear|USDJPY=X|2026-12-07",
   "exit_next_open": null,
   "triple": true
